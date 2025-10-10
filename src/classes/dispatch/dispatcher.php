@@ -1,7 +1,6 @@
-
 <?php
-
 namespace iutnc\deefy\dispatch;
+
 
 use iutnc\deefy\action\DefaultAction;
 use iutnc\deefy\action\PlaylistAction;
