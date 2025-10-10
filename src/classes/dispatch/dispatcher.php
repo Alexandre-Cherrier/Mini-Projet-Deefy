@@ -1,5 +1,6 @@
-```php
+
 <?php
+
 namespace iutnc\deefy\dispatch;
 
 use iutnc\deefy\action\DefaultAction;
@@ -11,10 +12,10 @@ class Dispatcher
 {
     private string $action;
 
-    public function __construct()
+    public function __construct($act)
     {
         // On récupère la valeur du paramètre 'action' dans l’URL, sinon 'default'
-        $this->action = $_GET['action'] ?? 'default';
+        $this->action = $act ;
     }
 
     public function run(): void

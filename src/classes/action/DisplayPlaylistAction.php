@@ -6,7 +6,7 @@ class DisplayPlaylistAction extends Action {
 
     public function execute(): string {
         if (!isset($_SESSION['playlist'])) {
-            return "<p>❌ Aucune playlist disponible. Créez-en une d'abord.</p>";
+            return "<p>Aucune playlist disponible. Créez-en une d'abord.</p>";
         }
 
         $playlist = $_SESSION['playlist'];

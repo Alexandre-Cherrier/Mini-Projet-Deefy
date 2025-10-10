@@ -1,12 +1,12 @@
 <?php
 
 
-/*
-require_once 'autoload.php';*/
+
+/*require_once 'autoload.php';*/
 require_once "Psr4ClassLoader.php";
 
 
-$loader = new \Psr4ClassLoader("iutnc\\deefy\\", "src/classes");
+$loader = new Psr4ClassLoader("iutnc\\deefy\\", "src/classes");
 $loader->register(); 
 
 use iutnc\deefy\audio\tracks\AlbumTrack;
@@ -18,7 +18,14 @@ use iutnc\deefy\render\AlbumTrackRenderer;
 use iutnc\deefy\render\PodcastRenderer;
 use iutnc\deefy\render\Renderer;
 use iutnc\deefy\audio\lists\AudioList;
+use iutnc\deefy\action\{
+    DefaultAction,
+    AddPlaylistAction,
+    AddPodcastTrackAction,
+    DisplayPlaylistAction
+};
 
+use iutnc\deefy\dispatch\Dispatcher;
 
 try {
 $pistes = [];
@@ -34,6 +41,9 @@ echo $r->render(Renderer::LONG);    // mode long
 echo $pr->render(Renderer::COMPACT); // podcast compact
 echo $pr->render(Renderer::LONG); 
 
+$d = new Dispatcher($_GET['action'] ?? 'default');
+$d.run();
+
 } catch (InvalidPropertyValueException $e){
     echo "Erreur propriété : " . $e->getMessage() . "<br>";
 
@@ -43,3 +53,4 @@ echo $pr->render(Renderer::LONG);
 } catch (Exception $e) {
     echo "Autre erreur : " . $e->getMessage() . "<br>";
 }
+

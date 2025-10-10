@@ -25,7 +25,7 @@ class AddPodcastTrackAction extends Action {
 
             $_SESSION['playlist']['tracks'][] = $track;
 
-            return "<p>🎵 Track <strong>$titre</strong> ajoutée à la playlist <strong>" . $_SESSION['playlist']['nom'] . "</strong>.</p>";
+            return "<p>Track <strong>$titre</strong> ajoutée à la playlist <strong>" . $_SESSION['playlist']['nom'] . "</strong>.</p>";
         }
 
         // Formulaire d’ajout
