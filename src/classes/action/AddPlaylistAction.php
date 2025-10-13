@@ -28,7 +28,7 @@ class AddPlaylistAction extends Action {
         <form method="post" action="">
             <label for="nom">Nom de la playlist :</label>
             <input type="text" id="nom" name="nom" required>
-            <button type="submit">Créer</button>
+            <button type="submit">Ajouter la piste</button>
         </form>
         HTML;
     }
