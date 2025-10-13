@@ -7,7 +7,7 @@ use iutnc\deefy\audio\tracks\audioTrack;
 class AddPodcastTrackAction extends Action {
 
     public function execute(): string {
-        if (!isset($_SESSION['playlist'])) {
+        if (!isset($_SESSION['playlists'])) {
             return "<p>Aucune playlist en session. Créez-en une d’abord.</p>";
         }
 
