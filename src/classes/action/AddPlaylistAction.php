@@ -1,6 +1,7 @@
 <?php
 
 namespace iutnc\deefy\action;
+
 use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\render\AudioListRender;
 
@@ -8,27 +9,31 @@ class AddPlaylistAction extends Action {
 
     public function execute(): string {
         if ($this->http_method === 'POST') {
-            $nom = $_POST['nom'] ?? 'Playlist sans titre';
+            // Nettoyage du nom
+            $nom = filter_var($_POST['nom'] ?? 'Playlist sans titre', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-         
             if (!isset($_SESSION['playlists'])) {
                 $_SESSION['playlists'] = [];
             }
 
-        
+            // Création de la playlist
             $playlist = new Audiolist($nom, null);
-
             $_SESSION['playlists'][] = $playlist;
 
-            return "<p>Playlist <strong>$nom</strong> créée et stockée en session.</p>";
+            // Affichage via le renderer
+            $renderer = new AudioListRender($playlist);
+            $html = $renderer->render();
+            $html .= "<p><a href='?action=add-track'>Ajouter une piste</a></p>";
+
+            return $html;
         }
 
-        // Formulaire de création
+        // Formulaire (Heredoc)
         return <<<HTML
-        <form method="post" action="">
+        <form method="post" action="?action=add-playlist">
             <label for="nom">Nom de la playlist :</label>
             <input type="text" id="nom" name="nom" required>
-            <button type="submit">Ajouter la piste</button>
+            <button type="submit">Créer la playlist</button>
         </form>
         HTML;
     }

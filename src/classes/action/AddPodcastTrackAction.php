@@ -29,7 +29,7 @@ class AddPodcastTrackAction extends Action {
                     break;
                 }
             }
-            return "<p>Track <strong>$titre</strong> ajoutée à la playlist <strong>" . $_SESSION['playlist']['nom'] . "</strong>.</p>";
+            return "<p>Track <strong>$titre</strong> ajoutée à la playlist <strong>" .  $_POST['playlist'] . "</strong>.</p>";
         }
 
         // Formulaire d’ajout

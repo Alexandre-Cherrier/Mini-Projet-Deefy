@@ -15,7 +15,7 @@ class DisplayPlaylistAction extends Action {
             return "<p>Aucune playlist disponible. Créez-en une d'abord.</p>";
         }
 
-        $res = "<h1>🎧 Vos playlists</h1>";
+        $res = "<h1>Vos playlists</h1>";
 
         // Parcours de chaque Audiolist
         foreach ($_SESSION['playlists'] as $playlist) {
