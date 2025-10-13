@@ -1,12 +1,11 @@
-
 <?php
-
 namespace iutnc\deefy\dispatch;
 
+
 use iutnc\deefy\action\DefaultAction;
-use iutnc\deefy\action\PlaylistAction;
+use iutnc\deefy\action\DisplayPlaylistAction;
 use iutnc\deefy\action\AddPlaylistAction;
-use iutnc\deefy\action\AddTrackAction;
+use iutnc\deefy\action\AddPodcastTrackAction;
 
 class Dispatcher
 {
@@ -14,31 +13,28 @@ class Dispatcher
 
     public function __construct($act)
     {
-        // On récupère la valeur du paramètre 'action' dans l’URL, sinon 'default'
-        $this->action = $act ;
+        $this->action = $act;
     }
 
     public function run(): void
     {
         $actionInstance = null;
 
-        // Sélection de la bonne classe d’action en fonction du paramètre
         switch ($this->action) {
             case 'playlist':
-                $actionInstance = new PlaylistAction();
+                $actionInstance = new DisplayPlaylistAction();
                 break;
             case 'add-playlist':
                 $actionInstance = new AddPlaylistAction();
                 break;
             case 'add-track':
-                $actionInstance = new AddTrackAction();
+                $actionInstance = new AddPodcastTrackAction();
                 break;
             default:
                 $actionInstance = new DefaultAction();
                 break;
         }
 
-        // Exécution de l’action et rendu de la page
         $html = $actionInstance->execute();
         $this->renderPage($html);
     }
@@ -74,4 +70,3 @@ class Dispatcher
 HTML;
     }
 }
-

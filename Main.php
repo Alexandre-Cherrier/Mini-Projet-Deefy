@@ -5,6 +5,7 @@
 /*require_once 'autoload.php';*/
 require_once "Psr4ClassLoader.php";
 
+//exemple d'utilisation : http://localhost/td/Mini-Projet-Deefy/main.php?action=add-playlist
 
 $loader = new Psr4ClassLoader("iutnc\\deefy\\", "src/classes");
 $loader->register(); 
@@ -18,31 +19,20 @@ use iutnc\deefy\render\AlbumTrackRenderer;
 use iutnc\deefy\render\PodcastRenderer;
 use iutnc\deefy\render\Renderer;
 use iutnc\deefy\audio\lists\AudioList;
-use iutnc\deefy\action\{
-    DefaultAction,
-    AddPlaylistAction,
-    AddPodcastTrackAction,
-    DisplayPlaylistAction
-};
+use iutnc\deefy\action\DefaultAction;
+use iutnc\deefy\action\DisplayPlaylistAction;
+use iutnc\deefy\action\AddPlaylistAction;
+use iutnc\deefy\action\AddPodcastTrackAction;
+
+
 
 use iutnc\deefy\dispatch\Dispatcher;
-
+session_start();
 try {
-$pistes = [];
-$t = new AlbumTrack('YO', 'jojo', 3, $pistes);
-$r = new AlbumTrackRenderer($t);
 
-$p = new PodcastTrack("UneTuile", "audioPocast");
-$pr = new PodcastRenderer($p);
-
-echo $r->render(Renderer::COMPACT); // mode compact
-echo $r->render(Renderer::LONG);    // mode long
-
-echo $pr->render(Renderer::COMPACT); // podcast compact
-echo $pr->render(Renderer::LONG); 
 
 $d = new Dispatcher($_GET['action'] ?? 'default');
-$d.run();
+$d->run();
 
 } catch (InvalidPropertyValueException $e){
     echo "Erreur propriété : " . $e->getMessage() . "<br>";
