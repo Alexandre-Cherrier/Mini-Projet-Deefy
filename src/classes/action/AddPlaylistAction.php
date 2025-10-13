@@ -1,6 +1,8 @@
 <?php
 
 namespace iutnc\deefy\action;
+use iutnc\deefy\audio\lists\Audiolist;
+use iutnc\deefy\render\AudioListRender;
 
 class AddPlaylistAction extends Action {
 
@@ -8,10 +10,15 @@ class AddPlaylistAction extends Action {
         if ($this->http_method === 'POST') {
             $nom = $_POST['nom'] ?? 'Playlist sans titre';
 
-            $_SESSION['playlist'] = [
-                'nom' => $nom,
-                'tracks' => []
-            ];
+         
+            if (!isset($_SESSION['playlists'])) {
+                $_SESSION['playlists'] = [];
+            }
+
+        
+            $playlist = new Audiolist($nom, null);
+
+            $_SESSION['playlists'][] = $playlist;
 
             return "<p>Playlist <strong>$nom</strong> créée et stockée en session.</p>";
         }
