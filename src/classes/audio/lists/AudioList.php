@@ -48,6 +48,8 @@ class Audiolist {
    
     public function addAudio($audio): void {
         $this->listeAudio[] = $audio;
+        $this->nPiste++;
+        $this->dureeTotale += $audio->__getDuree();
     }
 }
 

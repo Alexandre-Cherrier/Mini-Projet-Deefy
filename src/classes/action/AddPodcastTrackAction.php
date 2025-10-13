@@ -23,14 +23,29 @@ class AddPodcastTrackAction extends Action {
             $track = new audioTrack($titre, $fichier);
             if ($duree > 0) $track->setDuree($duree);
 
-            $_SESSION['playlist']['tracks'][] = $track;
-
+            foreach ($_SESSION['playlists'] as $pl) {
+                if ($pl->getNom() === $_POST['playlist']) {
+                    $pl->addAudio($track);
+                    break;
+                }
+            }
             return "<p>Track <strong>$titre</strong> ajoutée à la playlist <strong>" . $_SESSION['playlist']['nom'] . "</strong>.</p>";
         }
 
         // Formulaire d’ajout
+        $options = '';
+        if (isset($_SESSION['playlists'])) {
+            foreach ($_SESSION['playlists'] as $pl) {
+                $options .= "<option value=\"{$pl->getNom()}\">{$pl->getNom()}</option>";
+            }
+        }
         return <<<HTML
         <form method="post" action="">
+            <label for="playlist">Choisir une playlist :</label>
+            <select id="playlist" name="playlist">
+                $options
+            </select><br>
+
             <label for="titre">Titre :</label>
             <input type="text" id="titre" name="titre" required><br>
 
