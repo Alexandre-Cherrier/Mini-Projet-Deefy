@@ -40,7 +40,7 @@ class AddPodcastTrackAction extends Action {
             <label for="duree">Durée (secondes) :</label>
             <input type="number" id="duree" name="duree" min="0"><br>
 
-            <button type="submit">Ajouter la piste</button>
+            <button type="submit">Créer</button>
         </form>
         HTML;
     }
