@@ -55,8 +55,7 @@ class Dispatcher
         <nav>
             <a href="?action=default">Accueil</a> |
             <a href="?action=playlist">Voir les playlists</a> |
-            <a href="?action=add-playlist">Ajouter une playlist</a> |
-            <a href="?action=add-track">Ajouter un morceau</a>
+            <a href="?action=add-playlist">Ajouter une playlist</a>
         </nav>
     </header>
     <main>

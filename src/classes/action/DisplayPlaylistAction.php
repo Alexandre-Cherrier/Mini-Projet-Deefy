@@ -1,11 +1,9 @@
 <?php
 
-
 namespace iutnc\deefy\action;
 
 use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\render\AudioListRender;
-
 
 class DisplayPlaylistAction extends Action {
 
@@ -20,12 +18,17 @@ class DisplayPlaylistAction extends Action {
         // Parcours de chaque Audiolist
         foreach ($_SESSION['playlists'] as $playlist) {
 
-            // On vérifie que c’est bien un objet Audiolist
             if ($playlist instanceof Audiolist) {
                 $renderer = new AudioListRender($playlist);
-                $res .= $renderer->render(); // Rendu HTML complet
+                $res .= "<div class='playlist-block'>";
+                $res .= $renderer->render();
+
+                // 🔗 Ajoute le lien pour ajouter une piste dans CETTE playlist
+                $nom = urlencode($playlist->getNom());
+                $res .= "<p><a href='?action=add-track&playlist=$nom'>Ajouter une piste</a></p>";
+
+              
             } else {
-                // Sécurité : si jamais autre chose a été stockée
                 $res .= "<p>Erreur : élément non valide dans la session.</p>";
             }
         }

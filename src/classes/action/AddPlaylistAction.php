@@ -23,7 +23,8 @@ class AddPlaylistAction extends Action {
             // Affichage via le renderer
             $renderer = new AudioListRender($playlist);
             $html = $renderer->render();
-            $html .= "<p><a href='?action=add-track'>Ajouter une piste</a></p>";
+            $html .= "<p><a href='?action=add-track&playlist=" . urlencode($playlist->getNom()) . "'>Ajouter une piste</a></p>";
+
 
             return $html;
         }
