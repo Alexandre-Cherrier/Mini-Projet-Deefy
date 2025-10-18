@@ -18,7 +18,7 @@ class PodcastTrack extends AudioTrack {
      public function __construct($titre, $nomfaudio) {
         
         parent::__construct($titre, $nomfaudio);
-      
+       
     }
 
      public function ajouterPiste($piste) {
@@ -44,10 +44,13 @@ class PodcastTrack extends AudioTrack {
         }
     }
 
-    public function __getAuteur() {
+    public function getAuteur() {
         return $this->auteur;
     }
-
+    
+    public function setAuteur($auteur) {
+        $this->auteur = $auteur;
+    }
 
 
     

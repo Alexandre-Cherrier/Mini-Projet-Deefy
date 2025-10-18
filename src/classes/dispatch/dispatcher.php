@@ -6,6 +6,7 @@ use iutnc\deefy\action\DefaultAction;
 use iutnc\deefy\action\DisplayPlaylistAction;
 use iutnc\deefy\action\AddPlaylistAction;
 use iutnc\deefy\action\AddPodcastTrackAction;
+use iutnc\deefy\action\AddUser;
 
 class Dispatcher
 {
@@ -29,6 +30,9 @@ class Dispatcher
                 break;
             case 'add-track':
                 $actionInstance = new AddPodcastTrackAction();
+                break;
+            case 'add-user':
+                $actionInstance = new addUser();
                 break;
             default:
                 $actionInstance = new DefaultAction();
@@ -55,14 +59,15 @@ class Dispatcher
         <nav>
             <a href="?action=default">Accueil</a> |
             <a href="?action=playlist">Voir les playlists</a> |
-            <a href="?action=add-playlist">Ajouter une playlist</a>
+            <a href="?action=add-playlist">Ajouter une playlist</a>|
+            <a href="?action=add-user">Connexion</a>
         </nav>
     </header>
     <main>
         $html
     </main>
     <footer>
-        <p>&copy; IUT Nancy-Charlemagne - Deefy</p>
+    
     </footer>
 </body>
 </html>

@@ -8,63 +8,87 @@ use iutnc\deefy\render\AudioListRender;
 class AddPodcastTrackAction extends Action {
 
     public function execute(): string {
-        // Vérifie que des playlists existent
         if (!isset($_SESSION['playlists']) || empty($_SESSION['playlists'])) {
             return "<p>Aucune playlist en session. Créez-en une d’abord.</p>";
         }
 
         // Si le formulaire est soumis
         if ($this->http_method === 'POST') {
-            // Récupération et nettoyage des données
             $titre = filter_var($_POST['titre'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $auteur = filter_var($_POST['auteur'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            $fichier = filter_var($_POST['nomfaudio'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $duree = isset($_POST['duree']) ? (int)$_POST['duree'] : 0;
-            $Nomplaylist = $_POST['playlist'] ?? '';
+            $playlistName = $_POST['playlist'] ?? '';
 
-            if (empty($titre) || empty($fichier) || empty($Nomplaylist)) {
+            // Vérification des champs obligatoires
+            if (empty($titre) || empty($playlistName) || !isset($_FILES['userfile'])) {
                 return "<p>Titre, fichier audio et playlist sont requis.</p>";
             }
 
-            // Création du PodcastTrack
-            $track = new PodcastTrack($titre, $fichier);
+            $file = $_FILES['userfile'];
+            $extension = strtolower(substr($file['name'], -4));
+
+            // Vérification du type et de l’extension
+            if ($extension !== '.mp3' || $file['type'] !== 'audio/mpeg') {
+                return "<p>Erreur : le fichier doit être un fichier audio MP3 valide.</p>";
+            }
+
+            // Vérification d’erreur d’upload
+            if ($file['error'] !== UPLOAD_ERR_OK) {
+                return "<p>Erreur lors de l'upload du fichier.</p>";
+            }
+
+            // Empêche le nom de fichier .php ou similaire
+            if (preg_match('/\.php$/i', $file['name'])) {
+                return "<p>Fichier non autorisé.</p>";
+            }
+
+            // Dossier de destination
+            $targetDir = __DIR__ . '/../../audio/';
+            if (!is_dir($targetDir)) {
+                mkdir($targetDir, 0777, true);
+            }
+
+            // Génération d’un nom unique pour le fichier
+            $randomName = uniqid('audio_', true) . '.mp3';
+            $targetFile = $targetDir . $randomName;
+
+            // Déplacement du fichier temporaire
+            if (!move_uploaded_file($file['tmp_name'], $targetFile)) {
+                return "<p>Erreur lors du déplacement du fichier uploadé.</p>";
+            }
+
+            // Création de la piste podcast
+            $track = new PodcastTrack($titre, "audio/" . $randomName);
             if (!empty($auteur)) $track->setAuteur($auteur);
             if ($duree > 0) $track->setDuree($duree);
 
-            // Recherche de la playlist et ajout de la track
+            // Ajout à la playlist correspondante
             foreach ($_SESSION['playlists'] as &$pl) {
-                if ($pl->getNom() === $Nomplaylist) {
+                if ($pl->getNom() === $playlistName) {
                     $pl->addAudio($track);
                     break;
                 }
             }
-            unset($pl); // bonne pratique pour éviter référence persistante
-
-            // Réenregistrement dans la session
-            // (inutile de réaffecter toute la session si tu modifies par référence, mais on le fait proprement)
+            unset($pl);
             $_SESSION['playlists'] = array_values($_SESSION['playlists']);
 
-            // Rendu de la playlist avec AudioListRender
-            $playlistCourante = null;
+            // Rendu de la playlist après ajout
             foreach ($_SESSION['playlists'] as $pl) {
-                if ($pl->getNom() === $Nomplaylist) {
-                    $playlistCourante = $pl;
-                    break;
+                if ($pl->getNom() === $playlistName) {
+                    $renderer = new AudioListRender($pl);
+                    $html = "<h2>Piste ajoutée à la playlist <em>$playlistName</em></h2>";
+                    $html .= $renderer->render();
+                   
+                    $html .= "<p><a href='?action=add-track&playlist=" . urlencode($playlistName) . "'>Ajouter encore une piste</a></p>";
+
+                    return $html;
                 }
             }
 
-            if ($playlistCourante) {
-                $renderer = new AudioListRender($playlistCourante);
-                $html = "<h2>Piste ajoutée à la playlist $Nomplaylist</h2>";
-                $html .= $renderer->render();
-                $html .= "<p><a href='?action=add-track'>Ajouter encore une piste</a></p>";
-                return $html;
-            } else {
-                return "<p>Erreur : impossible de retrouver la playlist après ajout.</p>";
-            }
+            return "<p>Erreur : impossible de retrouver la playlist.</p>";
         }
 
-        // Formulaire d’ajout de podcast
+        // Formulaire d’ajout
         $selectedPlaylist = $_GET['playlist'] ?? '';
         $options = '';
 
@@ -75,9 +99,9 @@ class AddPodcastTrackAction extends Action {
         }
 
         return <<<HTML
-        <h2>🎙️ Ajouter un podcast à une playlist</h2>
-        <form method="post" action="?action=add-track">
-            <label for="playlist">Choisir une playlist :</label>
+        <h2>Ajouter un podcast à une playlist</h2>
+        <form method="post" action="?action=add-track" enctype="multipart/form-data">
+            <label for="playlist">Playlist choisie :</label>
             <select id="playlist" name="playlist" required>
                 $options
             </select><br><br>
@@ -88,13 +112,13 @@ class AddPodcastTrackAction extends Action {
             <label for="auteur">Auteur :</label>
             <input type="text" id="auteur" name="auteur"><br><br>
 
-            <label for="nomfaudio">Fichier audio :</label>
-            <input type="text" id="nomfaudio" name="nomfaudio" required><br><br>
+            <label for="userfile">Fichier audio (.mp3) :</label>
+            <input type="file" id="userfile" name="userfile"><br><br>
 
             <label for="duree">Durée (secondes) :</label>
             <input type="number" id="duree" name="duree" min="0"><br><br>
 
-            <button type="submit">Ajouter le podcast</button>
+            <button type="submit">Uploader et ajouter</button>
         </form>
         HTML;
     }
