@@ -1,6 +1,7 @@
 <?php
 
 namespace iutnc\deefy\repository;
+use iutnc\deefy\audio\lists\Audiolist;
 
 use PDO;
 use PDOException;
@@ -55,4 +56,59 @@ class DeefyRepository {
 
         return $_SESSION['playlists'];
     }
+
+
+    public function ajoutPlaylist(Audiolist $playlist): void {
+        $stmt = $this->pdo->prepare('INSERT INTO playlist (nom) VALUES (:nom)');
+        $stmt->bindValue(':nom', $playlist->getNom(), PDO::PARAM_STR);
+        $stmt->execute();
+    }
+
+        public function ajoutPiste($playlistName, $titre, $auteur_podcast, $filename, $duree){
+        // 1️⃣ Insertion de la piste dans la table `track`
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO track (titre, auteur_podcast, filename, duree) VALUES (:titre, :auteur_podcast, :filename, :duree)'
+        );
+        $stmt->bindValue(':titre', $titre, PDO::PARAM_STR);
+        $stmt->bindValue(':auteur_podcast', $auteur_podcast, PDO::PARAM_STR);
+        $stmt->bindValue(':filename', $filename, PDO::PARAM_STR);
+        $stmt->bindValue(':duree', $duree, PDO::PARAM_INT);
+        $stmt->execute();
+
+        // 2️⃣ Récupération de l’ID de la piste nouvellement insérée
+        $id_track = $this->pdo->lastInsertId();
+
+        // Récupération de l’ID de la playlist par son nom
+        $id_playlist = $this->getIdPlaylistByName($playlistName);
+        if ($id_playlist === null) {
+            throw new \Exception("Playlist introuvable : $playlistName");
+        }
+
+        // 3️⃣ Calcul du prochain numéro de piste dans la playlist
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM playlist2track WHERE id_pl = :id_pl');
+        $stmt->bindValue(':id_pl', $id_playlist, PDO::PARAM_INT);
+        $stmt->execute();
+        $nb_pistes = (int)$stmt->fetchColumn();
+        $no_piste_dans_liste = $nb_pistes + 1;
+
+        // 4️⃣ Insertion dans la table de liaison `playlist2track`
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO playlist2track (id_pl, id_track, no_piste_dans_liste) VALUES (:id_pl, :id_track, :no_piste_dans_liste)'
+        );
+        $stmt->bindValue(':id_pl', $id_playlist, PDO::PARAM_INT);
+        $stmt->bindValue(':id_track', $id_track, PDO::PARAM_INT);
+        $stmt->bindValue(':no_piste_dans_liste', $no_piste_dans_liste, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    private function getIdPlaylistByName(string $nom): ?int {
+        $stmt = $this->pdo->prepare('SELECT id FROM playlist WHERE nom = :nom');
+        $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
+        $stmt->execute();
+        $id = $stmt->fetchColumn();
+        return $id !== false ? (int)$id : null;
+    }
+
+
+
 }

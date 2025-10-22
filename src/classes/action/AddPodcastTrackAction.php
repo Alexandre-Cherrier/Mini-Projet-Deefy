@@ -4,6 +4,7 @@ namespace iutnc\deefy\action;
 
 use iutnc\deefy\audio\tracks\PodcastTrack;
 use iutnc\deefy\render\AudioListRender;
+use iutnc\deefy\repository\DeefyRepository;
 
 class AddPodcastTrackAction extends Action {
 
@@ -58,14 +59,21 @@ class AddPodcastTrackAction extends Action {
             }
 
             // Création de la piste podcast
-            $track = new PodcastTrack($titre, "audio/" . $randomName);
+            $randomNametmp = "audio/" . $randomName;
+            $track = new PodcastTrack($titre, $randomNametmp);
             if (!empty($auteur)) $track->setAuteur($auteur);
             if ($duree > 0) $track->setDuree($duree);
+
 
             // Ajout à la playlist correspondante
             foreach ($_SESSION['playlists'] as &$pl) {
                 if ($pl->getNom() === $playlistName) {
                     $pl->addAudio($track);
+
+                    // Enregistrement en base de données
+                    DeefyRepository::setConfig('db.config.ini');
+                    $r = DeefyRepository::getInstance();
+                    $r->ajoutPiste($playlistName, $titre, $auteur, $randomNametmp, $duree);
                     break;
                 }
             }
