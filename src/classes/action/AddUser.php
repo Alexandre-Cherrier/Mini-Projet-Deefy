@@ -25,7 +25,7 @@ class AddUser extends Action {
 
         // Si la requête est de type GET 
         return <<<HTML
-        <h2>Connexion utilisateur</h2>
+        <h2>Inscription utilisateur</h2>
         <form method="post" action="?action=add-user">
             <label for="nom">Nom :</label>
             <input type="text" id="nom" name="nom" required><br><br>
@@ -36,7 +36,7 @@ class AddUser extends Action {
             <label for="age">Âge :</label>
             <input type="number" id="age" name="age" min="0" required><br><br>
 
-            <button type="submit">Connexion</button>
+            <button type="submit">S'inscrire</button>
         </form>
         HTML;
     }

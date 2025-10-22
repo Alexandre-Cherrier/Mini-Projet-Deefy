@@ -7,6 +7,7 @@ use iutnc\deefy\action\DisplayPlaylistAction;
 use iutnc\deefy\action\AddPlaylistAction;
 use iutnc\deefy\action\AddPodcastTrackAction;
 use iutnc\deefy\action\AddUser;
+use iutnc\deefy\action\Signin;
 
 class Dispatcher
 {
@@ -34,6 +35,9 @@ class Dispatcher
             case 'add-user':
                 $actionInstance = new addUser();
                 break;
+            case 'connection':
+                $actionInstance = new Signin();
+                break;
             default:
                 $actionInstance = new DefaultAction();
                 break;
@@ -60,7 +64,7 @@ class Dispatcher
             <a href="?action=default">Accueil</a> |
             <a href="?action=playlist">Voir les playlists</a> |
             <a href="?action=add-playlist">Ajouter une playlist</a>|
-            <a href="?action=add-user">Connexion</a>
+            <a href="?action=add-user">Inscription</a>
         </nav>
     </header>
     <main>

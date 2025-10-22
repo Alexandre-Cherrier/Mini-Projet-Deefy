@@ -8,27 +8,51 @@ class Signin extends Action {
 
     public function execute(): string {
         
-         if ($this->http_method === 'POST') {
+        if ($this->http_method === 'POST') {
 
-        
-            $email = $_POST['email'];
-            $password = $_POST['password'];
+            $email = $_POST['email'] ?? '';
+            $password = $_POST['password'] ?? '';
 
             // Vérification des champs
-            if (empty($nom) || empty($password)) {
+            if (empty($email) || empty($password)) {
                 return "<p>Veuillez remplir tous les champs.</p>";
             }
 
             // Vérification de la validité de l'email et du password
-        
+            
+            signin($email, $password);
 
             // Affichage du message formaté
-            return "<p>Nom : <strong>$nom</strong>, Email : <strong>$email</strong>, Âge : <strong>$age ans</strong></p>";
+            return "<p>Connexion réussie.</p>";
         }
 
+      
+        return <<<HTML
+        <h2>Connexion utilisateur</h2>
+        <form method="post" action="?action=signin">
+            <label for="email">Email :</label>
+            <input type="email" id="email" name="email" required><br><br>
+            
+            <label for="password">Mot de passe :</label>
+            <input type="password" id="password" name="password" placeholder="Entrez votre mot de passe" required>
+            <button type="button" id="togglePassword">Afficher</button>
+            <br><br>
 
+            <button type="submit">Connexion</button>
+        </form>
+
+        <script>
+        document.getElementById("togglePassword").addEventListener("click", function() {
+            const passwordField = document.getElementById("password");
+            const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+            passwordField.setAttribute("type", type);
+            
+            // Change le texte du bouton selon l'état
+            this.textContent = type === "password" ? "Afficher" : "Masquer";
+        });
+        </script>
+        HTML;
     }
 
-
-
+   
 }

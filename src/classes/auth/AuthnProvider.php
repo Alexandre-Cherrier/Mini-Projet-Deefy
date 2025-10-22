@@ -5,9 +5,8 @@ namespace iutnc\deefy\auth ;
 class AuthnProvider {
 
 
-    public static function signin(String $username, String $password): bool{
+    public static function signin(String $username, String $password){
 
-        return true ;
 
     }
 
