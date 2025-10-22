@@ -14,11 +14,12 @@ class Signin extends Action {
             $email = $_POST['email'];
             $password = $_POST['password'];
 
-            // Vérification minimale
+            // Vérification des champs
             if (empty($nom) || empty($password)) {
                 return "<p>Veuillez remplir tous les champs.</p>";
             }
 
+            // Vérification de la validité de l'email et du password
         
 
             // Affichage du message formaté
