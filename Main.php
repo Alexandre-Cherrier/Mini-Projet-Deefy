@@ -23,14 +23,18 @@ use iutnc\deefy\action\DefaultAction;
 use iutnc\deefy\action\DisplayPlaylistAction;
 use iutnc\deefy\action\AddPlaylistAction;
 use iutnc\deefy\action\AddPodcastTrackAction;
+use iutnc\deefy\repository\DeefyRepository;
 
 
 
 use iutnc\deefy\dispatch\Dispatcher;
 session_start();
 try {
-
-
+    if(!isset($_SESSION['playlists'])){
+        DeefyRepository::setConfig('db.config.ini');
+        $r = DeefyRepository::getInstance();
+        $r->getAllPlaylists();
+    }
 $d = new Dispatcher($_GET['action'] ?? 'default');
 $d->run();
 
