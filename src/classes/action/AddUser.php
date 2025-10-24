@@ -10,33 +10,28 @@ class AddUser extends Action {
         if ($this->http_method === 'POST') {
 
             // Récupération et filtrage des valeurs
-            $nom = filter_var($_POST['nom'] ?? '', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $email = filter_var($_POST['email'] ?? '', FILTER_SANITIZE_EMAIL);
-            $age = filter_var($_POST['age'] ?? '', FILTER_SANITIZE_NUMBER_INT);
+            $password = $_POST['Password'] ?? '';
 
             // Vérification minimale
-            if (empty($nom) || empty($email) || empty($age)) {
+            if (empty($email) || empty($password)) {
                 return "<p>Veuillez remplir tous les champs.</p>";
             }
 
             // Affichage du message formaté
-            return "<p>Nom : <strong>$nom</strong>, Email : <strong>$email</strong>, Âge : <strong>$age ans</strong></p>";
+            return "<p>Email : <strong>$email</strong></p>";
         }
 
         // Si la requête est de type GET 
         return <<<HTML
-        <h2>Connexion utilisateur</h2>
-        <form method="post" action="?action=add-user">
-            <label for="nom">Nom :</label>
-            <input type="text" id="nom" name="nom" required><br><br>
-
+        <h2>Création utilisateur</h2>
             <label for="email">Email :</label>
             <input type="email" id="email" name="email" required><br><br>
 
-            <label for="age">Âge :</label>
-            <input type="number" id="age" name="age" min="0" required><br><br>
+            <label for="age">Password :</label>
+            <input type="password" id="Password" name="Password" required><br><br>
 
-            <button type="submit">Connexion</button>
+            <button type="submit">Création</button>
         </form>
         HTML;
     }

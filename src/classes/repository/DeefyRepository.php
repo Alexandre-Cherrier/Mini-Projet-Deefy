@@ -109,6 +109,18 @@ class DeefyRepository {
         return $id !== false ? (int)$id : null;
     }
 
+    public function getHashPassword(string $email): ?string {
+        $stmt = $this->pdo->prepare('SELECT passwd FROM user WHERE email = :email');
+        $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+        $stmt->execute();
+        $hash = $stmt->fetchColumn();
+        return $hash !== false ? $hash : null;
+    }
 
-
+    public function creatUser(string $email, string $pass){
+        $stmt = $this->pdo->prepare('INSERT INTO user (email, passwd) VALUE (:email, :passwd)');
+        $stmt->bindValue(':email', $email, PDO::PARAM_STR);
+        $stmt->bindValue(':passwd', password_hash($pass, PASSWORD_DEFAULT, ['cost' => 12]), PDO::PARAM_STR);
+        $stmt->execute();
+    }
 }

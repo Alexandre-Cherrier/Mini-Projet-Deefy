@@ -5,10 +5,12 @@ namespace iutnc\deefy\auth ;
 class AuthnProvider {
 
 
-    public static function signin(String $username, String $password): bool{
+    public static function signin(String $email, String $password): bool{
 
-        return true ;
-
+        DeefyRepository::setConfig('db.config.ini');
+        $r = DeefyRepository::getInstance();
+        if(password_verify($password, $r->getHashPassword($email))){
+            // TODO : gérer la session
+        }
     }
-
 }
