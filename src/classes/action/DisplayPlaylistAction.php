@@ -23,7 +23,7 @@ class DisplayPlaylistAction extends Action {
                 $res .= "<div class='playlist-block'>";
                 $res .= $renderer->render();
 
-                // 🔗 Ajoute le lien pour ajouter une piste dans CETTE playlist
+                // Ajoute le lien pour ajouter une piste dans CETTE playlist
                 $nom = urlencode($playlist->getNom());
                 $res .= "<p><a href='?action=add-track&playlist=$nom'>Ajouter une piste</a></p>";
 

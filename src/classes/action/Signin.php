@@ -20,10 +20,12 @@ class Signin extends Action {
 
             // Vérification de la validité de l'email et du password
             
-            signin($email, $password);
+            if (AuthnProvider::signin($email, $password)) {
+                return "<p>Connexion réussie</p>";
+            }
 
-            // Affichage du message formaté
-            return "<p>Connexion réussie.</p>";
+
+                return "<p>Connexion refusé</p>";
         }
 
       
@@ -34,7 +36,7 @@ class Signin extends Action {
             <input type="email" id="email" name="email" required><br><br>
             
             <label for="password">Mot de passe :</label>
-            <input type="password" id="password" name="password" placeholder="Entrez votre mot de passe" required>
+            <input type="password" id="password" name="password" required>
             <button type="button" id="togglePassword">Afficher</button>
             <br><br>
 

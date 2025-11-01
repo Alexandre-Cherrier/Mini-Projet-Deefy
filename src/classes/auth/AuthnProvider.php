@@ -1,16 +1,81 @@
 <?php
+namespace iutnc\deefy\auth;
 
-namespace iutnc\deefy\auth ;
+use iutnc\deefy\repository\DeefyRepository; // Assurez-vous que cette classe existe
 
 class AuthnProvider {
 
-
-    public static function signin(String $email, String $password): bool{
-
+    /**
+     * Authentifie un utilisateur
+     *
+     * @param string $email Email de l'utilisateur
+     * @param string $password Mot de passe en clair
+     * @return bool true si authentification réussie
+     * @throws AuthnException si email ou mot de passe invalide
+     */
+    public static function signin(string $email, string $password): bool {
+        
+        // Charger la config de la base
         DeefyRepository::setConfig('db.config.ini');
         $r = DeefyRepository::getInstance();
-        if(password_verify($password, $r->getHashPassword($email))){
-            // TODO : gérer la session
+
+        // Récupérer le hash du mot de passe depuis la BDD
+        $hash = $r->getHashPassword($email);
+
+        if (!$hash) {
+            throw new AuthnException("Email ou mot de passe incorrect.");
         }
+
+        // Vérifier le mot de passe
+        if (!password_verify($password, $hash)) {
+            throw new AuthnException("Email ou mot de passe incorrect.");
+        }
+
+        // Authentification réussie : stocker l'utilisateur en session
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $_SESSION['user'] = [
+            'email' => $email,
+        ];
+
+        return true;
+    }
+
+
+    /**
+     * Inscrit un nouvel utilisateur dans la base
+     *
+     * @param string $email
+     * @param string $password
+     * @return bool
+     * @throws AuthnException
+     */
+    public static function register(string $email, string $password): bool {
+        DeefyRepository::setConfig('db.config.ini');
+        $r = DeefyRepository::getInstance();
+
+        // Vérifier la longueur minimale du mot de passe
+        if (strlen($password) < 10) {
+            throw new AuthnException("Le mot de passe doit contenir au moins 10 caractères.");
+        }
+
+        // Vérifier si l'utilisateur existe déjà
+        if ($r->userExists($email)) {
+            throw new AuthnException("Un compte existe déjà avec cet email.");
+        }
+
+        // Hasher le mot de passe avec bcrypt (comme dans la base fournie)
+        $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+
+        // Insérer dans la base
+        try {
+            $r->insertUser($email, $hash, 1);
+        } catch (PDOException $e) {
+            throw new AuthnException("Erreur lors de la création du compte : " . $e->getMessage());
+        }
+
+        return true;
     }
 }

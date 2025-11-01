@@ -38,12 +38,13 @@ try {
 $d = new Dispatcher($_GET['action'] ?? 'default');
 $d->run();
 
-} catch (InvalidPropertyValueException $e){
-    echo "Erreur propriété : " . $e->getMessage() . "<br>";
+} catch (InvalidPropertyNameException $e){
+    echo "Erreur Nom : " . $e->getMessage() . "<br>";
 
 } catch (InvalidPropertyValueException $e){
-     echo "Erreur valeur : " . $e->getMessage() . "<br>";
-
+    echo "Erreur Valeur : " . $e->getMessage() . "<br>";
+} catch (AuthnException $e){
+    echo "Erreur d'Authentification" . $e->getMessage() . "<br>" ;
 } catch (Exception $e) {
     echo "Autre erreur : " . $e->getMessage() . "<br>";
 }

@@ -65,7 +65,7 @@ class DeefyRepository {
     }
 
         public function ajoutPiste($playlistName, $titre, $auteur_podcast, $filename, $duree){
-        // 1️⃣ Insertion de la piste dans la table `track`
+        // Insertion de la piste dans la table `track`
         $stmt = $this->pdo->prepare(
             'INSERT INTO track (titre, auteur_podcast, filename, duree) VALUES (:titre, :auteur_podcast, :filename, :duree)'
         );
@@ -75,7 +75,7 @@ class DeefyRepository {
         $stmt->bindValue(':duree', $duree, PDO::PARAM_INT);
         $stmt->execute();
 
-        // 2️⃣ Récupération de l’ID de la piste nouvellement insérée
+        // Récupération de l’ID de la piste nouvellement insérée
         $id_track = $this->pdo->lastInsertId();
 
         // Récupération de l’ID de la playlist par son nom
@@ -84,14 +84,14 @@ class DeefyRepository {
             throw new \Exception("Playlist introuvable : $playlistName");
         }
 
-        // 3️⃣ Calcul du prochain numéro de piste dans la playlist
+        // Calcul du prochain numéro de piste dans la playlist
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM playlist2track WHERE id_pl = :id_pl');
         $stmt->bindValue(':id_pl', $id_playlist, PDO::PARAM_INT);
         $stmt->execute();
         $nb_pistes = (int)$stmt->fetchColumn();
         $no_piste_dans_liste = $nb_pistes + 1;
 
-        // 4️⃣ Insertion dans la table de liaison `playlist2track`
+        // Insertion dans la table de liaison `playlist2track`
         $stmt = $this->pdo->prepare(
             'INSERT INTO playlist2track (id_pl, id_track, no_piste_dans_liste) VALUES (:id_pl, :id_track, :no_piste_dans_liste)'
         );
@@ -110,17 +110,27 @@ class DeefyRepository {
     }
 
     public function getHashPassword(string $email): ?string {
-        $stmt = $this->pdo->prepare('SELECT passwd FROM user WHERE email = :email');
-        $stmt->bindValue(':email', $email, PDO::PARAM_STR);
-        $stmt->execute();
-        $hash = $stmt->fetchColumn();
-        return $hash !== false ? $hash : null;
+        $stmt = $this->pdo->prepare("SELECT passwd FROM user WHERE email = ?");
+        $stmt->execute([$email]);
+        $res = $stmt->fetchColumn();
+        return $res ?: null;
     }
 
-    public function creatUser(string $email, string $pass){
-        $stmt = $this->pdo->prepare('INSERT INTO user (email, passwd) VALUE (:email, :passwd)');
-        $stmt->bindValue(':email', $email, PDO::PARAM_STR);
-        $stmt->bindValue(':passwd', password_hash($pass, PASSWORD_DEFAULT, ['cost' => 12]), PDO::PARAM_STR);
-        $stmt->execute();
+    public function getUserRole(string $email): ?int {
+        $stmt = $this->pdo->prepare("SELECT role FROM user WHERE email = ?");
+        $stmt->execute([$email]);
+        $res = $stmt->fetchColumn();
+        return $res ?: 1;
+    }
+
+    public function userExists(string $email): bool {
+         $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM user WHERE email = ?");
+         $stmt->execute([$email]);
+         return $stmt->fetchColumn() > 0;
+    }
+
+    public function insertUser(string $email, string $hash, int $role = 1): void {
+         $stmt = $this->pdo->prepare("INSERT INTO user (email, passwd, role) VALUES (?, ?, ?)");
+         $stmt->execute([$email, $hash, $role]);
     }
 }

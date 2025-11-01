@@ -35,7 +35,7 @@ class Dispatcher
             case 'add-user':
                 $actionInstance = new addUser();
                 break;
-            case 'connection':
+            case 'signin':
                 $actionInstance = new Signin();
                 break;
             default:
@@ -65,6 +65,7 @@ class Dispatcher
             <a href="?action=playlist">Voir les playlists</a> |
             <a href="?action=add-playlist">Ajouter une playlist</a>|
             <a href="?action=add-user">Inscription</a>
+            <a href="?action=signin">Authentifier</a>
         </nav>
     </header>
     <main>
