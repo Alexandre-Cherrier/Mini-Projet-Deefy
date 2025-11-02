@@ -5,16 +5,19 @@ namespace iutnc\deefy\action;
 use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\render\AudioListRender;
 use iutnc\deefy\repository\DeefyRepository;
+use iutnc\deefy\auth\AuthnProvider;
+
 
 class DisplayPlaylistAction extends Action {
 
     public function execute(): string {
         // Vérifie qu'on a au moins une playlist dans la session
 
-        if(isset($_GET['id'])){
+        if(isset($_SESSION['user'])){
             DeefyRepository::setConfig('db.config.ini');
             $r = DeefyRepository::getInstance();
-            $r->findPlaylistById($_GET['id']);
+            $user = AuthnProvider::getSignedInUser();
+            $r->findPlaylistById($user['id']);
         }
 
         if (empty($_SESSION['playlists'])) {

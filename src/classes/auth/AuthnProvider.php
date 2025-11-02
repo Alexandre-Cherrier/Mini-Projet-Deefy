@@ -81,7 +81,7 @@ class AuthnProvider {
         return true;
     }
 
-    public function getSignedInUser() {
+    public static function getSignedInUser() {
         if(!isset($_SESSION['user'])){
             throw new AuthnException("Utilisateur non authentifié.");
         }
