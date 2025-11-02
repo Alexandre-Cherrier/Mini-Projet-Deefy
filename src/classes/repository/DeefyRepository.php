@@ -2,6 +2,8 @@
 
 namespace iutnc\deefy\repository;
 use iutnc\deefy\audio\lists\Audiolist;
+use iutnc\deefy\auth\AuthnProvider;
+use iutnc\deefy\auth\Authz;
 
 use PDO;
 use PDOException;
@@ -50,6 +52,7 @@ class DeefyRepository {
 
         $_SESSION['playlists'] = [];
         foreach ($playlists as $playlist) {
+            Authz::checkPlaylistOwner($playlist['id']);
             $tmp = new Audiolist($playlist['nom'], null);
             $_SESSION['playlists'][] = $tmp;
         }
@@ -62,9 +65,17 @@ class DeefyRepository {
         $stmt = $this->pdo->prepare('INSERT INTO playlist (nom) VALUES (:nom)');
         $stmt->bindValue(':nom', $playlist->getNom(), PDO::PARAM_STR);
         $stmt->execute();
+
+        $id_playlist = $this->pdo->lastInsertId();
+        $user = AuthnProvider::getSignedInUser();
+
+        $stmt = $this->pdo->prepare('INSERT INTO user2playlist (id_pl, id_user) VALUES (?, ?)');
+
+        $stmt->execute([$id_playlist, $user['id']]);
+
     }
 
-        public function ajoutPiste($playlistName, $titre, $auteur_podcast, $filename, $duree){
+    public function ajoutPiste($playlistName, $titre, $auteur_podcast, $filename, $duree){
         // Insertion de la piste dans la table `track`
         $stmt = $this->pdo->prepare(
             'INSERT INTO track (titre, auteur_podcast, filename, duree) VALUES (:titre, :auteur_podcast, :filename, :duree)'
@@ -148,9 +159,14 @@ class DeefyRepository {
 
         $_SESSION['playlists'] = [];
         foreach ($playlists as $playlist) {
+            Authz::checkPlaylistOwner($playlist['id']);
             $tmp = new Audiolist($playlist['nom'], null);
             $_SESSION['playlists'][] = $tmp;
         }
         return $_SESSION['playlists'];
+    }
+
+    public function getPDO(): \PDO {
+        return $this->pdo;
     }
 }

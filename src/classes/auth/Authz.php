@@ -9,12 +9,14 @@ class Authz {
     /**
      * Vérifie que l'utilisateur connecté possède le rôle attendu
      */
-    public static function checkRole(int $requiredRole): void {
+    public static function checkRole(int $requiredRole): bool {
         $user = AuthnProvider::getSignedInUser();
 
-        if ($user['role'] < $requiredRole) {
-            throw new AuthzException("Accès refusé : rôle insuffisant.");
+        if ($user['role'] !== $requiredRole) {
+            return false;
         }
+
+        return true ;
     }
 
     /**
@@ -26,7 +28,7 @@ class Authz {
         $userId = $user['id'];
 
         // Si admin -> OK
-        if ($user['role'] == 100) return;
+        if ($user['role'] === 100) return;
 
         $repo = DeefyRepository::getInstance();
         $stmt = $repo->getPDO()->prepare("SELECT id_user FROM user2playlist WHERE id_pl = ?");

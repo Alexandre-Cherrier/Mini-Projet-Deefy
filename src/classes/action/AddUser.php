@@ -2,6 +2,7 @@
 
 namespace iutnc\deefy\action;
 use iutnc\deefy\auth\AuthnProvider;
+
 class AddUser extends Action {
 
     public function execute(): string {
@@ -27,7 +28,7 @@ class AddUser extends Action {
             try {
             // Enregistre le nouvel utilisateur 
             AuthnProvider::register($email, $password);
-                return "<p> Inscription réussie !</p>";
+                return "<p> Inscription réussie ! Vous pouvez maintenant vous connecter</p>";
             } catch (AuthnException $e) {
                 return "<p>Erreur : " . htmlspecialchars($e->getMessage()) . "</p>";
             }

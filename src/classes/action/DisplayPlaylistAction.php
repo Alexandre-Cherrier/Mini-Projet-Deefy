@@ -6,7 +6,7 @@ use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\render\AudioListRender;
 use iutnc\deefy\repository\DeefyRepository;
 use iutnc\deefy\auth\AuthnProvider;
-
+use iutnc\deefy\auth\Authz;
 
 class DisplayPlaylistAction extends Action {
 
@@ -17,7 +17,12 @@ class DisplayPlaylistAction extends Action {
             DeefyRepository::setConfig('db.config.ini');
             $r = DeefyRepository::getInstance();
             $user = AuthnProvider::getSignedInUser();
-            $r->findPlaylistById($user['id']);
+           
+            //Vérifie si c'est un admin 
+            if(Authz::checkRole(100)){
+             $r->getAllPlaylists();
+            } else {
+            $r->findPlaylistById($user['id']);}
         }
 
         if (empty($_SESSION['playlists'])) {
@@ -34,7 +39,7 @@ class DisplayPlaylistAction extends Action {
                 $res .= "<div class='playlist-block'>";
                 $res .= $renderer->render();
 
-                // Ajoute le lien pour ajouter une piste dans CETTE playlist
+                // Ajoute le lien pour ajouter une piste dans cette playlist
                 $nom = urlencode($playlist->getNom());
                 $res .= "<p><a href='?action=add-track&playlist=$nom'>Ajouter une piste</a></p>";
 

@@ -7,9 +7,32 @@ use iutnc\deefy\auth\AuthnProvider;
 class Signin extends Action {
 
     public function execute(): string {
-        
-        if ($this->http_method === 'POST') {
+    
 
+        // Si l'utilisateur demande la déconnexion via le bouton
+        if ($this->http_method === 'POST' && isset($_POST['signout'])) {
+            AuthnProvider::signout();
+            return "<p>Déconnexion réussie.</p>";
+        }
+
+        // Si l'utilisateur est déjà connecté : afficher message + bouton déconnexion
+        if (isset($_SESSION['user'])) {
+            $email = htmlspecialchars($_SESSION['user']['email']);
+            return <<<HTML
+            <div style="text-align:center; padding:20px;">
+                <h2>Vous êtes déjà connecté</h2>
+                <p>Connecté en tant que : <strong>$email</strong></p>
+               <form method="post" action="?action=signin">
+                    <input type="hidden" name="signout" value="1">
+                    <button type="submit">Se déconnecter
+                    </button>
+            </div>
+            HTML;
+        }
+
+
+        if ($this->http_method === 'POST') {
+        
             $email = $_POST['email'] ?? '';
             $password = $_POST['password'] ?? '';
 
@@ -19,16 +42,15 @@ class Signin extends Action {
             }
 
             // Vérification de la validité de l'email et du password
-            
             if (AuthnProvider::signin($email, $password)) {
                 return "<p>Connexion réussie</p>";
             }
-
 
                 return "<p>Connexion refusé</p>";
         }
 
       
+        
         return <<<HTML
         <h2>Connexion utilisateur</h2>
         <form method="post" action="?action=signin">
@@ -41,6 +63,9 @@ class Signin extends Action {
             <br><br>
 
             <button type="submit">Connexion</button>
+        
+             <a href="?action=add-user">Crée un compte</a>
+       
         </form>
 
         <script>
@@ -57,4 +82,4 @@ class Signin extends Action {
     }
 
    
-}
+} 

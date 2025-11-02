@@ -1,7 +1,8 @@
 <?php
 namespace iutnc\deefy\auth;
 
-use iutnc\deefy\repository\DeefyRepository; // Assurez-vous que cette classe existe
+use iutnc\deefy\repository\DeefyRepository; 
+use iutnc\deefy\exception\AuthnException;
 
 class AuthnProvider {
 
@@ -80,6 +81,7 @@ class AuthnProvider {
 
         return true;
     }
+    
 
     public static function getSignedInUser() {
         if(!isset($_SESSION['user'])){
@@ -88,10 +90,13 @@ class AuthnProvider {
         return $_SESSION['user'];
     }
 
+    //suppréssion de l'utilisateur et des playlists en session 
     public static function signout(): void {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         unset($_SESSION['user']);
+        unset($_SESSION['playlists']);
+
     }
 }
