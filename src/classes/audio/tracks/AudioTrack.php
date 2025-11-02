@@ -12,17 +12,17 @@ class audioTrack {
     private $nomfaudio;
 
 
-     public function __construct($titre, $nomfaudio) {
+    public function __construct($titre, $nomfaudio) {
         $this->titre = $titre;
         $this->nomfaudio = $nomfaudio;
       
     }
 
-       public function __toString(): string {
+    public function __toString(): string {
         return json_encode(get_object_vars($this));
     }
 
-      public function __getTitre() {
+    public function __getTitre() {
         return $this->titre;
     }
 
@@ -43,16 +43,20 @@ class audioTrack {
     }
 
     public function __get($titre) {
-    if (!property_exists($this, $titre)) {
-        throw new InvalidPropertyNameException("Propriété inconnue : $name");
-    }
-             return $this->$titre;
+        if (!property_exists($this, $titre)) {
+            throw new InvalidPropertyNameException("Propriété inconnue : $name");
         }
-
-public function setDuree($duree) {
-    if ($duree < 0) {
-        throw new InvalidPropertyValueException("La durée ne peut pas être négative !");
+        return $this->$titre;
     }
-        $this->duree = $duree;
+
+    public function setDuree($duree) {
+        if ($duree < 0) {
+            throw new InvalidPropertyValueException("La durée ne peut pas être négative !");
+        }
+            $this->duree = $duree;
+        }
+    
+    public function setGenre($genre) {
+        $this->genre = $genre;
     }
 }

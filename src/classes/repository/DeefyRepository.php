@@ -50,7 +50,7 @@ class DeefyRepository {
 
         $_SESSION['playlists'] = [];
         foreach ($playlists as $playlist) {
-            $tmp = new \iutnc\deefy\audio\lists\Audiolist($playlist['nom'], null);
+            $tmp = new Audiolist($playlist['nom'], null);
             $_SESSION['playlists'][] = $tmp;
         }
 
@@ -123,6 +123,13 @@ class DeefyRepository {
         return $res ?: 1;
     }
 
+    public function getUserId(string $email): ?int {
+        $stmt = $this->pdo->prepare("SELECT id FROM user WHERE email = ?");
+        $stmt->execute([$email]);
+        $res = $stmt->fetchColumn();
+        return $res ?: null;
+    }
+
     public function userExists(string $email): bool {
          $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM user WHERE email = ?");
          $stmt->execute([$email]);
@@ -132,5 +139,18 @@ class DeefyRepository {
     public function insertUser(string $email, string $hash, int $role = 1): void {
          $stmt = $this->pdo->prepare("INSERT INTO user (email, passwd, role) VALUES (?, ?, ?)");
          $stmt->execute([$email, $hash, $role]);
+    }
+
+    public function findPlaylistById(int $id): array {
+        $stmt = $this->pdo->prepare("SELECT p.* FROM playlist p, user2playlist up WHERE p.id = up.id_pl and up.id_user = ?");
+        $stmt->execute([$id]);
+        $playlists = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $_SESSION['playlists'] = [];
+        foreach ($playlists as $playlist) {
+            $tmp = new Audiolist($playlist['nom'], null);
+            $_SESSION['playlists'][] = $tmp;
+        }
+        return $_SESSION['playlists'];
     }
 }

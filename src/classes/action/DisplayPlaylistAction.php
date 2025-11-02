@@ -4,11 +4,19 @@ namespace iutnc\deefy\action;
 
 use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\render\AudioListRender;
+use iutnc\deefy\repository\DeefyRepository;
 
 class DisplayPlaylistAction extends Action {
 
     public function execute(): string {
         // Vérifie qu'on a au moins une playlist dans la session
+
+        if(isset($_GET['id'])){
+            DeefyRepository::setConfig('db.config.ini');
+            $r = DeefyRepository::getInstance();
+            $r->findPlaylistById($_GET['id']);
+        }
+
         if (empty($_SESSION['playlists'])) {
             return "<p>Aucune playlist disponible. Créez-en une d'abord.</p>";
         }

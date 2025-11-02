@@ -38,6 +38,8 @@ class AuthnProvider {
 
         $_SESSION['user'] = [
             'email' => $email,
+            'role' => $r->getUserRole($email),
+            'id' => $r->getUserId($email)
         ];
 
         return true;
@@ -77,5 +79,19 @@ class AuthnProvider {
         }
 
         return true;
+    }
+
+    public function getSignedInUser() {
+        if(!isset($_SESSION['user'])){
+            throw new AuthnException("Utilisateur non authentifié.");
+        }
+        return $_SESSION['user'];
+    }
+
+    public static function signout(): void {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        unset($_SESSION['user']);
     }
 }
