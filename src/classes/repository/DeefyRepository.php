@@ -2,6 +2,7 @@
 
 namespace iutnc\deefy\repository;
 use iutnc\deefy\audio\lists\Audiolist;
+use iutnc\deefy\audio\tracks\AudioTrack;
 
 use PDO;
 use PDOException;
@@ -133,4 +134,47 @@ class DeefyRepository {
          $stmt = $this->pdo->prepare("INSERT INTO user (email, passwd, role) VALUES (?, ?, ?)");
          $stmt->execute([$email, $hash, $role]);
     }
+
+
+   public function findPlaylistById(int $id): AudioList {
+    // Récupération de la playlist
+    $stmt = $this->pdo->prepare("SELECT * FROM playlist WHERE id = ?");
+    $stmt->execute([$id]);
+    $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$data) {
+        throw new Exception("Playlist introuvable !");
+    }
+
+    // Récupération des pistes associées
+    $sql = "SELECT t.* 
+            FROM track t 
+            INNER JOIN playlist2track p2t ON t.id = p2t.id_track 
+            WHERE p2t.id_pl = ? 
+            ORDER BY p2t.no_piste_dans_liste";
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute([$id]);
+
+    $listePistes = [];
+
+    while ($track = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $t = new AudioTrack($track['titre'], $track['duree'], $track['filename']);
+        $t->setGenre($track['genre']);
+        $listePistes[] = $t;
+    }
+
+    // Création de la playlist (AudioList)
+    $playlist = new AudioList($data['nom'], $listePistes);
+
+    return $playlist;
+}
+
+    
+public function getUserByEmail(string $email): ?array {
+    $stmt = $this->pdo->prepare("SELECT * FROM user WHERE email = ?");
+    $stmt->execute([$email]);
+    $res = $stmt->fetch(\PDO::FETCH_ASSOC);
+    return $res ?: null;
+}
+
 }

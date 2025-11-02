@@ -78,4 +78,20 @@ class AuthnProvider {
 
         return true;
     }
+
+
+        public static function getSignedInUser(): array {
+        if (!isset($_SESSION['user'])) {
+            throw new AuthnException("Aucun utilisateur connecté.");
+        }
+
+        return $_SESSION['user'];
+    }
+
+    /**
+     * Déconnexion
+     */
+    public static function signout(): void {
+        unset($_SESSION['user']);
+    }
 }

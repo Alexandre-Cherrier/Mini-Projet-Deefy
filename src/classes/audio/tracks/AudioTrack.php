@@ -42,6 +42,9 @@ class audioTrack {
         return $this->nomfaudio;
     }
 
+     public function setGenre($genre) {
+        $this->genre = $genre;
+    }
     public function __get($titre) {
     if (!property_exists($this, $titre)) {
         throw new InvalidPropertyNameException("Propriété inconnue : $name");

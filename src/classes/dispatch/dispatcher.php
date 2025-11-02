@@ -38,6 +38,9 @@ class Dispatcher
             case 'signin':
                 $actionInstance = new Signin();
                 break;
+            case 'display-playlist':
+                $actionInstance = new \iutnc\deefy\action\DisplayPlaylist();
+                break;
             default:
                 $actionInstance = new DefaultAction();
                 break;
