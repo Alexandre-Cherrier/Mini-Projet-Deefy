@@ -21,7 +21,7 @@ class DeefyRepository {
      * Configure la connexion à la base de données
      */
     public static function setConfig(string $file): void {
-        self::$config = parse_ini_file(__DIR__ .'/../../../../../'.$file);
+        self::$config = parse_ini_file($file);
     }
 
     /**
