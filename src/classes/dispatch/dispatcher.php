@@ -1,7 +1,6 @@
 <?php
 namespace iutnc\deefy\dispatch;
 
-
 use iutnc\deefy\action\DefaultAction;
 use iutnc\deefy\action\DisplayPlaylistAction;
 use iutnc\deefy\action\AddPlaylistAction;
@@ -9,6 +8,9 @@ use iutnc\deefy\action\AddPodcastTrackAction;
 use iutnc\deefy\action\AddUser;
 use iutnc\deefy\action\Signin;
 
+/**
+ * Classe Dispatcher pour gérer les actions
+ */
 class Dispatcher
 {
     private string $action;
@@ -18,10 +20,15 @@ class Dispatcher
         $this->action = $act;
     }
 
+    /**
+     * Exécute l'action demandée
+     */
     public function run(): void
     {
         $actionInstance = null;
-
+        /**
+         * Sélection de l'action à exécuter en fonction du paramètre 'action'
+         */
         switch ($this->action) {
             case 'playlist':
                 $actionInstance = new DisplayPlaylistAction();
@@ -47,6 +54,9 @@ class Dispatcher
         $this->renderPage($html);
     }
 
+    /**
+     * Rend la page HTML complète avec le contenu fourni
+     */
     private function renderPage(string $html): void
     {
         echo <<<HTML

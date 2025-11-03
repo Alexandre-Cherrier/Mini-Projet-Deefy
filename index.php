@@ -1,10 +1,7 @@
 <?php
 
-
-
 /*require_once 'autoload.php';*/
 require_once "Psr4ClassLoader.php";
-
 
 $loader = new Psr4ClassLoader("iutnc\\deefy\\", "src/classes");
 $loader->register(); 
@@ -24,9 +21,8 @@ use iutnc\deefy\action\AddPlaylistAction;
 use iutnc\deefy\action\AddPodcastTrackAction;
 use iutnc\deefy\repository\DeefyRepository;
 
-
-
 use iutnc\deefy\dispatch\Dispatcher;
+
 session_start();
 try {
     $d = new Dispatcher($_GET['action'] ?? 'default');
@@ -41,4 +37,3 @@ try {
 } catch (Exception $e) {
     echo "Erreur : " . $e->getMessage() . "<br>";
 }
-

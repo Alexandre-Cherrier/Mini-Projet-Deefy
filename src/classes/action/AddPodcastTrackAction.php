@@ -1,11 +1,13 @@
 <?php
-
 namespace iutnc\deefy\action;
 
 use iutnc\deefy\audio\tracks\PodcastTrack;
 use iutnc\deefy\render\AudioListRender;
 use iutnc\deefy\repository\DeefyRepository;
 
+/**
+ * Classe représentant l'action d'ajout de piste podcast
+ */
 class AddPodcastTrackAction extends Action {
 
     public function execute(): string {

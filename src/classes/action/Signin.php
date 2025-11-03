@@ -1,14 +1,14 @@
 <?php
-
 namespace iutnc\deefy\action;
 
 use iutnc\deefy\auth\AuthnProvider;
-
+/**
+ * Classe représentant l'action de connexion utilisateur
+ */
 class Signin extends Action {
 
     public function execute(): string {
     
-
         // Si l'utilisateur demande la déconnexion via le bouton
         if ($this->http_method === 'POST' && isset($_POST['signout'])) {
             AuthnProvider::signout();
@@ -30,7 +30,9 @@ class Signin extends Action {
             HTML;
         }
 
-
+        /**
+         * Si le formulaire de connexion est soumis
+         */
         if ($this->http_method === 'POST') {
         
             $email = $_POST['email'] ?? '';
@@ -48,9 +50,8 @@ class Signin extends Action {
 
                 return "<p>Connexion refusé</p>";
         }
-
-      
         
+        // Formulaire de connexion
         return <<<HTML
         <h2>Connexion utilisateur</h2>
         <form method="post" action="?action=signin">
@@ -80,6 +81,4 @@ class Signin extends Action {
         </script>
         HTML;
     }
-
-   
 } 

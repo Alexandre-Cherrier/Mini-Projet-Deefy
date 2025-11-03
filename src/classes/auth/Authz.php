@@ -35,6 +35,7 @@ class Authz {
         $stmt->execute([$playlistId]);
         $owner = $stmt->fetchColumn();
 
+        // Si pas le propriétaire -> exception
         if ($owner != $userId) {
             throw new AuthzException("Accès refusé : cette playlist ne vous appartient pas.");
         }

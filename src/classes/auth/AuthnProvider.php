@@ -82,7 +82,7 @@ class AuthnProvider {
         return true;
     }
     
-
+    // Récupère les informations de l'utilisateur connecté
     public static function getSignedInUser() {
         if(!isset($_SESSION['user'])){
             throw new AuthnException("Utilisateur non authentifié.");
@@ -97,6 +97,5 @@ class AuthnProvider {
         }
         unset($_SESSION['user']);
         unset($_SESSION['playlists']);
-
     }
 }

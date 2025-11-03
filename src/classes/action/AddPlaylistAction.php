@@ -1,11 +1,12 @@
 <?php
-
 namespace iutnc\deefy\action;
 
 use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\render\AudioListRender;
 use iutnc\deefy\repository\DeefyRepository;
-
+/**
+ * Classe représentant l'action d'ajout de playlist
+ */
 class AddPlaylistAction extends Action {
 
     public function execute(): string {

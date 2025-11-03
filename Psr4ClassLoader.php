@@ -2,11 +2,6 @@
 
 require_once 'autoload.php';
 
-
-
-
-
-
 class Psr4ClassLoader
 {
   

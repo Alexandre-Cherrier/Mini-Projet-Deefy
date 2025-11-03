@@ -1,7 +1,9 @@
 <?php
-
 namespace iutnc\deefy\action;
 
+/**
+ * Classe abstraite représentant une action
+ */
 abstract class Action {
 
     protected ?string $http_method = null;

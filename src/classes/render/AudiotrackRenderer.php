@@ -1,8 +1,9 @@
 <?php
 namespace iutnc\deefy\render;
 
-
-
+/**
+ * Classe abstraite de rendu pour les pistes audio
+ */
 abstract class AudioTrackRenderer implements Renderer {
 
     protected $track;

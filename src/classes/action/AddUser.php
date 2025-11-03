@@ -1,8 +1,10 @@
 <?php
-
 namespace iutnc\deefy\action;
-use iutnc\deefy\auth\AuthnProvider;
 
+use iutnc\deefy\auth\AuthnProvider;
+/**
+ * Classe représentant l'action d'ajout d'utilisateur
+ */
 class AddUser extends Action {
 
     public function execute(): string {

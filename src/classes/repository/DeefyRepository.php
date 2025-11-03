@@ -1,5 +1,4 @@
 <?php
-
 namespace iutnc\deefy\repository;
 use iutnc\deefy\audio\lists\Audiolist;
 use iutnc\deefy\auth\AuthnProvider;
@@ -8,18 +7,25 @@ use iutnc\deefy\auth\Authz;
 use PDO;
 use PDOException;
 
+/**
+ * Classe de gestion de la base de donnée Deefy
+ */
 class DeefyRepository {
 
     private static array $config;                   
     private static ?DeefyRepository $instance = null;
     private PDO $pdo;                               
 
-
+    /**
+     * Configure la connexion à la base de données
+     */
     public static function setConfig(string $file): void {
         self::$config = parse_ini_file($file);
     }
 
-
+    /**
+     * Retourne l'instance unique de DeefyRepository
+     */
     public static function getInstance(): DeefyRepository {
         if (self::$instance === null) {
             self::$instance = new DeefyRepository();
@@ -27,52 +33,62 @@ class DeefyRepository {
         return self::$instance;
     }
 
-
+    /**
+     * Constructeur privé pour le singleton
+     */
     private function __construct() {
         $config = self::$config; 
 
         try {
+            // Création de la connexion PDO
             $dsn = sprintf(
                 "mysql:host=%s;dbname=%s;charset=utf8mb4",
                 $config['host'],
                 $config['dbname']
             );
-
+            // Initialisation de l'objet PDO
             $this->pdo = new PDO($dsn, $config['username'], $config['password']);
             $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
+        // Catch des erreurs de connexion
         } catch (PDOException $e) {
             die("Erreur de connexion à la base : " . $e->getMessage());
         }
     }
 
+    /**
+     * Récupère toutes les playlists de la base
+     */
     public function getAllPlaylists(): array {
         $stmt = $this->pdo->query('SELECT * FROM playlist');
         $playlists = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        // Remplit la session avec les playlists
         $_SESSION['playlists'] = [];
         foreach ($playlists as $playlist) {
+            // Vérifie les droits d'accès
             Authz::checkPlaylistOwner($playlist['id']);
             $tmp = new Audiolist($playlist['nom'], null);
             $_SESSION['playlists'][] = $tmp;
         }
-
         return $_SESSION['playlists'];
     }
 
-
+    /**
+     * Ajoute une nouvelle playlist à la base
+     */
     public function ajoutPlaylist(Audiolist $playlist): void {
         $stmt = $this->pdo->prepare('INSERT INTO playlist (nom) VALUES (:nom)');
         $stmt->bindValue(':nom', $playlist->getNom(), PDO::PARAM_STR);
         $stmt->execute();
 
+        // Récupération de l’ID de la playlist insérée
         $id_playlist = $this->pdo->lastInsertId();
+        // Récupération de l’utilisateur courant
         $user = AuthnProvider::getSignedInUser();
 
+        // Insertion dans la table de liaison user2playlist
         $stmt = $this->pdo->prepare('INSERT INTO user2playlist (id_pl, id_user) VALUES (?, ?)');
-
         $stmt->execute([$id_playlist, $user['id']]);
-
     }
 
     public function ajoutPiste($playlistName, $titre, $auteur_podcast, $filename, $duree){
@@ -86,7 +102,7 @@ class DeefyRepository {
         $stmt->bindValue(':duree', $duree, PDO::PARAM_INT);
         $stmt->execute();
 
-        // Récupération de l’ID de la piste nouvellement insérée
+        // Récupération de l’ID de la piste insérée
         $id_track = $this->pdo->lastInsertId();
 
         // Récupération de l’ID de la playlist par son nom
@@ -112,6 +128,9 @@ class DeefyRepository {
         $stmt->execute();
     }
 
+    /**
+     * Récupère l'ID d'une playlist par son nom
+     */
     private function getIdPlaylistByName(string $nom): ?int {
         $stmt = $this->pdo->prepare('SELECT id FROM playlist WHERE nom = :nom');
         $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
@@ -120,6 +139,9 @@ class DeefyRepository {
         return $id !== false ? (int)$id : null;
     }
 
+    /**
+     * Récupère le hash du mot de passe pour un email donné
+     */
     public function getHashPassword(string $email): ?string {
         $stmt = $this->pdo->prepare("SELECT passwd FROM user WHERE email = ?");
         $stmt->execute([$email]);
@@ -127,6 +149,9 @@ class DeefyRepository {
         return $res ?: null;
     }
 
+    /**
+     * Récupère le rôle de l'utilisateur pour un email donné
+     */
     public function getUserRole(string $email): ?int {
         $stmt = $this->pdo->prepare("SELECT role FROM user WHERE email = ?");
         $stmt->execute([$email]);
@@ -134,6 +159,9 @@ class DeefyRepository {
         return $res ?: 1;
     }
 
+    /**
+     * Récupère l'ID de l'utilisateur pour un email donné
+     */
     public function getUserId(string $email): ?int {
         $stmt = $this->pdo->prepare("SELECT id FROM user WHERE email = ?");
         $stmt->execute([$email]);
@@ -141,22 +169,32 @@ class DeefyRepository {
         return $res ?: null;
     }
 
+    /**
+     * Vérifie si un utilisateur existe pour un email donné
+     */
     public function userExists(string $email): bool {
          $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM user WHERE email = ?");
          $stmt->execute([$email]);
          return $stmt->fetchColumn() > 0;
     }
 
+    /**
+     * Insère un nouvel utilisateur dans la base
+     */
     public function insertUser(string $email, string $hash, int $role = 1): void {
          $stmt = $this->pdo->prepare("INSERT INTO user (email, passwd, role) VALUES (?, ?, ?)");
          $stmt->execute([$email, $hash, $role]);
     }
 
+    /**
+     * Récupère les playlists associées à un utilisateur par son ID
+     */
     public function findPlaylistById(int $id): array {
         $stmt = $this->pdo->prepare("SELECT p.* FROM playlist p, user2playlist up WHERE p.id = up.id_pl and up.id_user = ?");
         $stmt->execute([$id]);
         $playlists = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        // Remplit la session avec les playlists
         $_SESSION['playlists'] = [];
         foreach ($playlists as $playlist) {
             Authz::checkPlaylistOwner($playlist['id']);
@@ -166,6 +204,9 @@ class DeefyRepository {
         return $_SESSION['playlists'];
     }
 
+    /**
+     * Retourne l'objet PDO
+     */
     public function getPDO(): \PDO {
         return $this->pdo;
     }

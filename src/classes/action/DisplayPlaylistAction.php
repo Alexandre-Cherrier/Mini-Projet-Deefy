@@ -1,5 +1,4 @@
 <?php
-
 namespace iutnc\deefy\action;
 
 use iutnc\deefy\audio\lists\Audiolist;
@@ -8,6 +7,9 @@ use iutnc\deefy\repository\DeefyRepository;
 use iutnc\deefy\auth\AuthnProvider;
 use iutnc\deefy\auth\Authz;
 
+/**
+ * Classe représentant l'action d'affichage des playlists
+ */
 class DisplayPlaylistAction extends Action {
 
     public function execute(): string {
