@@ -1,10 +1,13 @@
 <?php
 
-/*require_once 'autoload.php';*/
+/*require_once 'autoload.php';
 require_once "Psr4ClassLoader.php";
 
 $loader = new Psr4ClassLoader("iutnc\\deefy\\", "src/classes");
 $loader->register(); 
+*/
+
+require_once __DIR__ . '/vendor/autoload.php';
 
 use iutnc\deefy\audio\tracks\AlbumTrack;
 use iutnc\deefy\audio\tracks\audioTrack;

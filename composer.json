@@ -1,0 +1,15 @@
+{
+    "name": "iutnc/deefy",
+    "autoload": {
+        "psr-4": {
+            "iutnc\\deefy\\": "src/classes"
+        }
+    },
+    "authors": [
+        {
+            "name": "Alexandre Cherrier",
+            "email": "alexandre.cherrier5@etu.univ-lorraine.fr"
+        }
+    ],
+    "require": {}
+}
