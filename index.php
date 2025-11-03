@@ -24,7 +24,7 @@ use iutnc\deefy\action\AddPlaylistAction;
 use iutnc\deefy\action\AddPodcastTrackAction;
 use iutnc\deefy\repository\DeefyRepository;
 
-use iutnc\deefy\dispatch\Dispatcher;
+use iutnc\deefy\dispatch\dispatcher;
 
 session_start();
 try {

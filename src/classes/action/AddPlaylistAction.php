@@ -1,7 +1,7 @@
 <?php
 namespace iutnc\deefy\action;
 
-use iutnc\deefy\audio\lists\Audiolist;
+use iutnc\deefy\audio\lists\AudioList;
 use iutnc\deefy\render\AudioListRender;
 use iutnc\deefy\repository\DeefyRepository;
 /**
@@ -19,7 +19,7 @@ class AddPlaylistAction extends Action {
             }
 
             // Création de la playlist
-            $playlist = new Audiolist($nom, null);
+            $playlist = new AudioList($nom, null);
             $_SESSION['playlists'][] = $playlist;
             DeefyRepository::setConfig('db.config.ini');
             $r = DeefyRepository::getInstance();

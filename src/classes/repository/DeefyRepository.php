@@ -1,8 +1,9 @@
 <?php
 namespace iutnc\deefy\repository;
-use iutnc\deefy\audio\lists\Audiolist;
+use iutnc\deefy\audio\lists\AudioList;
 use iutnc\deefy\auth\AuthnProvider;
 use iutnc\deefy\auth\Authz;
+use iutnc\deefy\audio\tracks\AudioTrack;
 
 use PDO;
 use PDOException;
@@ -20,7 +21,7 @@ class DeefyRepository {
      * Configure la connexion à la base de données
      */
     public static function setConfig(string $file): void {
-        self::$config = parse_ini_file($file);
+        self::$config = parse_ini_file(__DIR__ .'/../../../../../'.$file);
     }
 
     /**
@@ -67,7 +68,16 @@ class DeefyRepository {
         foreach ($playlists as $playlist) {
             // Vérifie les droits d'accès
             Authz::checkPlaylistOwner($playlist['id']);
-            $tmp = new Audiolist($playlist['nom'], null);
+            $tmp = new AudioList($playlist['nom'], null);
+            $stmt = $this->pdo->prepare('SELECT t.* FROM track t, playlist2track p2t where p2t.id_pl = :id_pl and p2t.id_track = t.id ORDER BY p2t.no_piste_dans_liste ASC');
+            $stmt->bindValue(':id_pl', $playlist['id'], PDO::PARAM_INT);
+            $stmt->execute();
+            $tracks = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($tracks as $track) {
+                $trackObj = new AudioTrack($track['titre'], $track['filename']);
+                $trackObj->setDuree($track['duree']);
+                $tmp->addAudio($trackObj);
+            }
             $_SESSION['playlists'][] = $tmp;
         }
         return $_SESSION['playlists'];
@@ -76,7 +86,7 @@ class DeefyRepository {
     /**
      * Ajoute une nouvelle playlist à la base
      */
-    public function ajoutPlaylist(Audiolist $playlist): void {
+    public function ajoutPlaylist(AudioList $playlist): void {
         $stmt = $this->pdo->prepare('INSERT INTO playlist (nom) VALUES (:nom)');
         $stmt->bindValue(':nom', $playlist->getNom(), PDO::PARAM_STR);
         $stmt->execute();
@@ -198,7 +208,16 @@ class DeefyRepository {
         $_SESSION['playlists'] = [];
         foreach ($playlists as $playlist) {
             Authz::checkPlaylistOwner($playlist['id']);
-            $tmp = new Audiolist($playlist['nom'], null);
+            $tmp = new AudioList($playlist['nom'], null);
+            $stmt = $this->pdo->prepare('SELECT t.* FROM track t, playlist2track p2t where p2t.id_pl = :id_pl and p2t.id_track = t.id ORDER BY p2t.no_piste_dans_liste ASC');
+            $stmt->bindValue(':id_pl', $playlist['id'], PDO::PARAM_INT);
+            $stmt->execute();
+            $tracks = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($tracks as $track) {
+                $trackObj = new AudioTrack($track['titre'], $track['filename']);
+                $trackObj->setDuree($track['duree']);
+                $tmp->addAudio($trackObj);
+            }
             $_SESSION['playlists'][] = $tmp;
         }
         return $_SESSION['playlists'];

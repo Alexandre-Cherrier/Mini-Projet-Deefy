@@ -1,7 +1,7 @@
 <?php
 namespace iutnc\deefy\action;
 
-use iutnc\deefy\audio\lists\Audiolist;
+use iutnc\deefy\audio\lists\AudioList;
 use iutnc\deefy\render\AudioListRender;
 use iutnc\deefy\repository\DeefyRepository;
 use iutnc\deefy\auth\AuthnProvider;
@@ -22,9 +22,10 @@ class DisplayPlaylistAction extends Action {
            
             //Vérifie si c'est un admin 
             if(Authz::checkRole(100)){
-             $r->getAllPlaylists();
+                $r->getAllPlaylists();
             } else {
-            $r->findPlaylistById($user['id']);}
+                $r->findPlaylistById($user['id']);
+            }
         }
 
         if (empty($_SESSION['playlists'])) {
@@ -33,10 +34,10 @@ class DisplayPlaylistAction extends Action {
 
         $res = "<h1>Vos playlists</h1>";
 
-        // Parcours de chaque Audiolist
+        // Parcours de chaque AudioList
         foreach ($_SESSION['playlists'] as $playlist) {
 
-            if ($playlist instanceof Audiolist) {
+            if ($playlist instanceof AudioList) {
                 $renderer = new AudioListRender($playlist);
                 $res .= "<div class='playlist-block'>";
                 $res .= $renderer->render();

@@ -4,7 +4,7 @@ namespace iutnc\deefy\audio\lists;
 /**
  * Classe représentant une liste audio (playlist ou podcast)
  */
-class Audiolist {
+class AudioList {
 
     private $nom ;
     private $nPiste; 
